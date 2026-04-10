@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Trusted Reporter Game</title>
+  <style>
+    :root {
+      --bg: #111827;
+      --card: #1f2937;
+      --card-soft: #243447;
+      --text: #f9fafb;
+      --muted: #c8d2e1;
+      --real: #22c55e;
+      --fake: #ef4444;
+      --primary: #facc15;
+      --danger: #fb7185;
+      --info: #60a5fa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #1e3a8a, var(--bg));
+      min-height: 100vh;
+    }
+
+    .wrapper {
+      max-width: 950px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .lang-switch {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 50;
+      width: 170px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+    .game-screen {
+      display: none;
+    }
+    .game-screen.active {
+      display: block;
+    }
+
+    .login-card {
+      max-width: 480px;
+      margin: 60px auto 0;
+      text-align: center;
+    }
+    .intro-card {
+      max-width: 560px;
+      margin: 60px auto 0;
+      text-align: center;
+    }
+    .intro-hidden {
+      display: none;
+    }
+    .race-game {
+      margin-top: 8px;
+      border: 1px solid #ffffff2e;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0b1222;
+    }
+    .race-canvas {
+      width: 100%;
+      height: 260px;
+      display: block;
+      background: radial-gradient(circle at center, #1f2937, #0b1222);
+    }
+    .race-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(90px, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid #ffffff1e;
+      background: #0b122280;
+    }
+    .district-detail {
+      margin-top: 10px;
+      border: 1px solid #ffffff24;
+      border-radius: 10px;
+      padding: 10px;
+      background: #0b122255;
+    }
+
+    .login-icon {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+    }
+
+    .game-banner {
+      margin: 10px 0 12px;
+      padding: 10px;
+      border: 1px solid #ffffff26;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #1d4ed8, #7c3aed);
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .mode-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .mode-card {
+      border: 1px solid #ffffff26;
+      border-radius: 10px;
+      padding: 8px;
+      background: #0b122255;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .track {
+      height: 10px;
+      margin: 0 auto 16px;
+      max-width: 620px;
+      border-radius: 999px;
+      border: 1px solid #ffffff3f;
+      background: #0b1222;
+      overflow: hidden;
+    }
+
+    .track-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #22c55e);
+      transition: width 0.25s ease-in-out;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 2rem;
+      margin: 8px 0;
+    }
+
+    .hero-text {
+      text-align: center;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .box {
+      background: linear-gradient(150deg, var(--card), var(--card-soft));
+      border: 1px solid #ffffff26;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .box-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step-progress {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .step {
+      display: none;
+      gap: 10px;
+      border: 1px dashed #ffffff24;
+      border-radius: 10px;
+      padding: 12px;
+      background: #0b122255;
+    }
+
+    .step.active {
+      display: grid;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      width: 100%;
+      border: 1px solid #ffffff2e;
+      border-radius: 9px;
+      padding: 10px;
+      background: #0f172ab3;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      font-weight: 700;
+    }
+
+    .submit-btn {
+      background: linear-gradient(90deg, #fde047, #f59e0b);
+      color: #1f2937;
+    }
+
+    .step-nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      background: linear-gradient(90deg, #334155, #475569);
+      color: #fff;
+    }
+
+    .info-btn {
+      background: linear-gradient(90deg, #0ea5e9, #0284c7);
+      color: #fff;
+    }
+
+    .missions {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .mission {
+      border: 1px solid #ffffff26;
+      border-radius: 12px;
+      padding: 12px;
+      background: linear-gradient(170deg, #162235, #243447);
+    }
+
+    .mission-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      background: #93c5fd2b;
+      border: 1px solid #93c5fd;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.8rem;
+    }
+
+    .preview {
+      margin-top: 8px;
+      width: 100%;
+      max-width: 230px;
+      border-radius: 8px;
+      border: 1px solid #ffffff2e;
+    }
+
+    .votes {
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .real-btn {
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #fff;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .fake-btn {
+      background: linear-gradient(90deg, #dc2626, #ef4444);
+      color: #fff;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .small {
+      font-size: 0.82rem;
+    }
+
+    .edit-btn {
+      background: linear-gradient(90deg, #3b82f6, #2563eb);
+      color: #fff;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .delete-btn {
+      background: linear-gradient(90deg, #fb7185, #ef4444);
+      color: #fff;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .pdf-btn {
+      background: linear-gradient(90deg, #14b8a6, #0f766e);
+      color: #fff;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .view-btn {
+      background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+      color: #fff;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .detail {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.4;
+      border-top: 1px solid #ffffff1d;
+      padding-top: 8px;
+    }
+
+    .awareness {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .awareness-card {
+      border: 1px solid #ffffff26;
+      border-radius: 12px;
+      background: linear-gradient(170deg, #132235, #243447);
+      overflow: hidden;
+    }
+
+    .awareness-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .awareness-content {
+      padding: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .awareness-form {
+      margin-top: 14px;
+      border: 1px solid #ffffff26;
+      border-radius: 12px;
+      padding: 12px;
+      background: #0b122266;
+      display: grid;
+      gap: 10px;
+    }
+
+    .path-board {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .path-column {
+      border: 1px solid #ffffff2a;
+      border-radius: 10px;
+      background: #0f172a80;
+      padding: 10px;
+    }
+
+    .path-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .issue-item {
+      border: 1px solid #ffffff1d;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      background: #11182790;
+    }
+
+    .history-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .history-card {
+      border: 1px solid #ffffff26;
+      border-radius: 10px;
+      padding: 10px;
+      background: #0f172a80;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .summary-box {
+      margin-top: 14px;
+      border: 1px solid #ffffff26;
+      border-radius: 12px;
+      padding: 12px;
+      background: #0b122266;
+    }
+
+    .qr-box {
+      max-width: 560px;
+      margin: 14px auto 0;
+      text-align: center;
+    }
+
+    .qr-image {
+      width: 180px;
+      height: 180px;
+      border-radius: 10px;
+      border: 1px solid #ffffff2e;
+      background: #fff;
+      padding: 6px;
+      margin: 8px auto;
+      display: block;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #ffffff40;
+      border-radius: 10px;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <select id="languageSelect" class="lang-switch" aria-label="Language selector">
+    <option value="en">English</option>
+    <option value="ta">தமிழ்</option>
+  </select>
+
+  <div id="loginPage" class="page active">
+    <div class="wrapper">
+      <div class="box qr-box">
+        <div class="box-title">📱 URL Scan (QR)</div>
+        <div id="qrUrlText" class="hint">Scan and open app on mobile.</div>
+        <img id="qrImage" class="qr-image" alt="QR code for app URL" />
+      </div>
+
+      <div id="introStep1" class="box intro-card">
+        <h1 id="intro1Title" class="title">Tamil Nadu</h1>
+        <p id="intro1Text" class="hero-text">Welcome to Trusted Reporter Game</p>
+        <button id="introNext1" class="submit-btn" type="button">Next ➡</button>
+      </div>
+
+      <div id="introStep2" class="box intro-card intro-hidden">
+        <h1 id="intro2Title" class="title">Select Your District</h1>
+        <p id="intro2Text" class="hero-text">Choose one of Tamil Nadu 38 districts</p>
+        <select id="introDistrictSelect"></select>
+        <div class="step-nav" style="margin-top: 10px;">
+          <button id="introBack2" class="ghost-btn" type="button">⬅ Back</button>
+          <button id="introNext2" class="submit-btn" type="button">Next ➡</button>
+        </div>
+      </div>
+
+      <div id="introStep3" class="box login-card intro-hidden">
+        <div class="login-icon">🎮</div>
+        <h1 id="loginTitle" class="title">Trusted Reporter Login</h1>
+        <p id="heroText" class="hero-text">Be a hero by sharing true information</p>
+        <div id="loginBanner" class="game-banner">LEVEL 1: REPORTER RUNNER MODE</div>
+        <input id="loginName" type="text" placeholder="Enter player name to start" />
+        <div class="step-nav" style="margin-top: 10px;">
+          <button id="playTamilWelcomeBtn" class="info-btn" type="button">🔊 Tamil Welcome</button>
+          <button id="startGameBtn" class="submit-btn" type="button">Start Game Mission</button>
+        </div>
+        <div class="mode-grid">
+          <div id="mode1" class="mode-card">🏃 Endless Run Feel</div>
+          <div id="mode2" class="mode-card">📢 Truth Collection</div>
+          <div id="mode3" class="mode-card">🏆 Leaderboard Challenge</div>
+        </div>
+        <div id="loginHint" class="hint">Login first, then move page by page like a game.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gamePage" class="page">
+    <div class="wrapper">
+      <h1 id="gameTitle" class="title">🛡️ Trusted Reporter Game</h1>
+      <p id="gameHeroText" class="hero-text">Be a hero by sharing true information</p>
+      <div class="track" aria-label="Mission progress track">
+        <div id="trackFill" class="track-fill"></div>
+      </div>
+
+      <div id="gameScreen1" class="game-screen active">
+      <div class="hud">
+        <div class="box">
+          <div id="scoreTitle" class="box-title">🎯 Player Score</div>
+          <div id="scoreText">0 points</div>
+        </div>
+        <div class="box">
+          <div id="leaderTitle" class="box-title">🏆 Leaderboard (Top Player)</div>
+          <div id="leaderText">No players yet</div>
+        </div>
+        <div class="box">
+          <div id="trustedTitle" class="box-title">📢 Trusted Missions</div>
+          <div id="missionCount">0 shown</div>
+        </div>
+        <div class="box">
+          <div id="streakTitle" class="box-title">🔥 Mission Streak</div>
+          <div id="streakText">0 wins</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div id="raceTitle" class="box-title">🧠 Quick Quiz Challenge</div>
+        <div id="raceStatus" class="hint">Choose the best answer. Correct +10, wrong -5.</div>
+        <div id="unlockCount" class="hint">Question 1</div>
+        <div id="districtDetail" class="district-detail">Quiz question appears here.</div>
+        <div id="quizOptions" class="actions"></div>
+        <div id="quizFeedback" class="hint"></div>
+        <div class="step-nav" style="margin-top: 10px;">
+          <button id="nextUnlockedBtn" class="ghost-btn" type="button">Next Question</button>
+        </div>
+      </div>
+      </div>
+
+      <div id="gameScreen2" class="game-screen">
+      <div class="box">
+        <form id="missionForm">
+          <div id="stepProgress" class="step-progress">Mission Step 1 of 6</div>
+
+          <div class="step active" data-step="1">
+            <input id="playerName" type="text" placeholder="Player name" required />
+            <div id="stepHint1" class="hint">Step 1: Enter your player identity.</div>
+          </div>
+
+          <div class="step" data-step="2">
+            <input id="fullName" type="text" placeholder="Person full name" required />
+            <input id="age" type="number" min="1" max="120" placeholder="Person age" required />
+            <div id="stepHint2" class="hint">Step 2: Capture people information.</div>
+          </div>
+
+          <div class="step" data-step="3">
+            <input id="phone" type="tel" placeholder="Phone number" required />
+            <input id="email" type="email" placeholder="Email address" required />
+            <div id="stepHint3" class="hint">Step 3: Add contact details.</div>
+          </div>
+
+          <div class="step" data-step="4">
+            <select id="district" required>
+              <option value="">Select Tamil Nadu district</option>
+            </select>
+            <textarea id="address" placeholder="Address details..." required></textarea>
+            <div id="stepHint4" class="hint">Step 4: Record place details.</div>
+          </div>
+
+          <div class="step" data-step="5">
+            <textarea id="newsText" placeholder="Submit your news report..." required></textarea>
+            <div id="stepHint5" class="hint">Step 5: Write your trusted report.</div>
+          </div>
+
+          <div class="step" data-step="6">
+            <input id="imageInput" type="file" accept="image/*,video/*" required />
+            <div id="stepHint6" class="hint">Step 6: Upload compulsory image or video evidence to finish mission.</div>
+            <div id="evidencePreviewWrap" class="detail">
+              <div id="evidencePreviewNote">Evidence preview will appear immediately.</div>
+              <div id="evidencePreview"></div>
+              <div id="evidenceAiQuick"></div>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button id="prevStepBtn" class="ghost-btn" type="button">⬅ Back</button>
+            <button id="nextStepBtn" class="ghost-btn" type="button">Next ➡</button>
+            <button id="completeMissionBtn" class="submit-btn" type="submit">Complete Mission</button>
+          </div>
+          <div id="filterHint" class="hint">Only missions with more Real votes than Fake votes are shown below.</div>
+          <div id="gameModeHint" class="hint small">Game mode: Create, review, update, or remove missions like a fast action run.</div>
+        </form>
+      </div>
+      </div>
+
+      <div id="gameScreen3" class="game-screen">
+      <div class="box" style="margin-top: 14px;">
+        <div id="missionsTitle" class="box-title">📜 Missions</div>
+        <div id="missions" class="missions"></div>
+      </div>
+      <div class="summary-box">
+        <div id="quickSummaryTitle" class="box-title">📋 Quick Detail Box</div>
+        <div id="quickSummaryHint" class="hint">Shows only Name, Age, District, Date, Time.</div>
+        <div id="quickSummaryList" class="missions"></div>
+      </div>
+      </div>
+
+      <div id="gameScreen4" class="game-screen">
+      <div class="box" style="margin-top: 14px;">
+        <div id="awarenessTitle" class="box-title">🧠 Awareness Zone</div>
+        <div class="awareness">
+          <article class="awareness-card">
+            <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=60" alt="Digital awareness concept" />
+            <div id="awareness1" class="awareness-content">Cross-check breaking news before you share. Trusted reports keep communities safe.</div>
+          </article>
+          <article class="awareness-card">
+            <img src="https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=800&q=60" alt="Public safety awareness board" />
+            <div id="awareness2" class="awareness-content">Use district details and proof images. Local context improves report reliability.</div>
+          </article>
+          <article class="awareness-card">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=60" alt="Information dashboard and analytics" />
+            <div id="awareness3" class="awareness-content">Vote fairly: mark Real for verified facts and Fake for misleading information.</div>
+          </article>
+        </div>
+
+        <form id="awarenessForm" class="awareness-form">
+          <div id="awarenessFormTitle" class="box-title">📌 Report Main Issues by Path</div>
+          <div class="row">
+            <select id="issuePath" required>
+              <option value="">Select issue path</option>
+              <option value="road">Road Issues</option>
+              <option value="criminal">Criminal Issues</option>
+              <option value="main">Main Public Issues</option>
+              <option value="utilities">Utilities Issues</option>
+            </select>
+            <input id="issueArea" type="text" placeholder="Area or street name" required />
+          </div>
+          <select id="issueGovStatus" required>
+            <option value="">Government response status</option>
+            <option value="take_action">Take Action</option>
+            <option value="excellent">Excellent</option>
+            <option value="average">Average</option>
+            <option value="poor">Poor</option>
+          </select>
+          <textarea id="issueText" placeholder="Type issue details..." required></textarea>
+          <button id="issueSubmitBtn" class="submit-btn" type="submit">Add Issue Report</button>
+          <div id="awarenessFormHint" class="hint">People can add local problems path-by-path. Reports appear below.</div>
+        </form>
+
+        <div id="pathBoard" class="path-board"></div>
+
+        <div class="awareness-form">
+          <div id="allHistoryTitle" class="box-title">📚 All 38 District Histories</div>
+          <div id="allDistrictHistoryGrid" class="history-grid"></div>
+        </div>
+      </div>
+      </div>
+
+      <div id="gameScreen5" class="game-screen">
+      <div class="box" style="margin-top: 14px;">
+        <div id="detailPageTitle" class="box-title">📄 Full Mission Detail</div>
+        <div id="detailScoreRule" class="hint">Original news: +10 points | Fake detail: -5 points</div>
+        <div id="tnSloganLine" class="hint">Tamil Nadu is our home - protect truth, protect people.</div>
+        <div id="emailStoreLine" class="hint">All detailed reports are stored via email: sathyadevi9174@mountzion.ac.in</div>
+        <div id="missionDetailContent" class="district-detail">Select a mission and click View Details.</div>
+        <div class="actions" style="margin-top: 10px;">
+          <button id="detailOriginalBtn" class="real-btn" type="button">Original ✅</button>
+          <button id="detailFakeBtn" class="fake-btn" type="button">Fake ❌</button>
+          <button id="detailPdfBtn" class="pdf-btn" type="button">PDF 📄</button>
+          <button id="detailDeleteBtn" class="delete-btn" type="button">Delete 🗑️</button>
+          <button id="sendAllEmailBtn" class="view-btn" type="button">Send All Reports ✉️</button>
+        </div>
+      </div>
+      </div>
+
+      <div id="deleteAuthPage" class="box intro-card intro-hidden" style="margin-top: 14px;">
+        <div id="deleteAuthTitle" class="box-title">🔐 Delete Verification</div>
+        <input id="deleteAuthName" type="text" placeholder="Enter admin name" />
+        <input id="deleteAuthPassword" type="password" placeholder="Enter delete password" />
+        <div class="step-nav">
+          <button id="deleteAuthCancelBtn" class="ghost-btn" type="button">Cancel</button>
+          <button id="deleteAuthConfirmBtn" class="delete-btn" type="button">Confirm Delete</button>
+        </div>
+        <div id="deleteAuthHint" class="hint">Only sathyadevi can delete mission records.</div>
+      </div>
+
+      <div class="box" style="margin-top: 14px;">
+        <div id="gameScreenLabel" class="hint">Page 1 of 4: Race</div>
+        <div class="step-nav" style="margin-top: 8px;">
+          <button id="gamePrevBtn" class="ghost-btn" type="button">⬅ Previous Page</button>
+          <button id="gameNextBtn" class="submit-btn" type="button">Next Page ➡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script>
+    const tamilNaduDistricts = [
+      "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore",
+      "Dharmapuri", "Dindigul", "Erode", "Kallakurichi", "Kanchipuram",
+      "Kanyakumari", "Karur", "Krishnagiri", "Madurai", "Mayiladuthurai",
+      "Nagapattinam", "Namakkal", "Nilgiris", "Perambalur", "Pudukkottai",
+      "Ramanathapuram", "Ranipet", "Salem", "Sivaganga", "Tenkasi",
+      "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli",
+      "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur",
+      "Vellore", "Viluppuram", "Virudhunagar"
+    ];
+    const districtTamilNames = {
+      Ariyalur: "அரியலூர்", Chengalpattu: "செங்கல்பட்டு", Chennai: "சென்னை", Coimbatore: "கோயம்புத்தூர்", Cuddalore: "கடலூர்",
+      Dharmapuri: "தருமபுரி", Dindigul: "திண்டுக்கல்", Erode: "ஈரோடு", Kallakurichi: "கள்ளக்குறிச்சி", Kanchipuram: "காஞ்சிபுரம்",
+      Kanyakumari: "கன்னியாகுமரி", Karur: "கரூர்", Krishnagiri: "கிருஷ்ணகிரி", Madurai: "மதுரை", Mayiladuthurai: "மயிலாடுதுறை",
+      Nagapattinam: "நாகப்பட்டினம்", Namakkal: "நாமக்கல்", Nilgiris: "நீலகிரி", Perambalur: "பெரம்பலூர்", Pudukkottai: "புதுக்கோட்டை",
+      Ramanathapuram: "ராமநாதபுரம்", Ranipet: "ராணிப்பேட்டை", Salem: "சேலம்", Sivaganga: "சிவகங்கை", Tenkasi: "தென்காசி",
+      Thanjavur: "தஞ்சாவூர்", Theni: "தேனி", Thoothukudi: "தூத்துக்குடி", Tiruchirappalli: "திருச்சிராப்பள்ளி", Tirunelveli: "திருநெல்வேலி",
+      Tirupathur: "திருப்பத்தூர்", Tiruppur: "திருப்பூர்", Tiruvallur: "திருவள்ளூர்", Tiruvannamalai: "திருவண்ணாமலை", Tiruvarur: "திருவாரூர்",
+      Vellore: "வேலூர்", Viluppuram: "விழுப்புரம்", Virudhunagar: "விருதுநகர்"
+    };
+
+    const districtKnowledge = {
+      Ariyalur: { history: "Known for rich limestone belts and ancient fossil finds from Cretaceous layers.", places: ["Gangaikonda Cholapuram Temple", "Karaivetti Bird Sanctuary"] },
+      Chengalpattu: { history: "Historically tied to Pallava and Chola rule, later a strategic colonial trade region.", places: ["Mahabalipuram Shore Temple", "Vedanthangal Bird Sanctuary"] },
+      Chennai: { history: "Grew from Madraspatnam into a major colonial port and modern cultural capital of Tamil Nadu.", places: ["Marina Beach", "Kapaleeshwarar Temple"] },
+      Coimbatore: { history: "From Kongu agrarian roots, it evolved into a textile and engineering powerhouse.", places: ["Marudamalai Temple", "VOC Park"] },
+      Cuddalore: { history: "Important maritime zone with Chola links and later European trading settlements.", places: ["Silver Beach", "Pichavaram Mangroves"] },
+      Dharmapuri: { history: "Ancient Tagadur region noted in Sangam references and hill-fort traditions.", places: ["Hogenakkal Falls", "Theerthamalai Temple"] },
+      Dindigul: { history: "A historic fort town shaped by Nayak, Mysore, and British administrative phases.", places: ["Dindigul Fort", "Sirumalai Hills"] },
+      Erode: { history: "A long-standing trade center on the Cauvery, famous for turmeric and handloom economy.", places: ["Bhavani Sangameswarar Temple", "Kodiveri Dam"] },
+      Kallakurichi: { history: "A newer district carved from Viluppuram, rooted in farming and local chieftain history.", places: ["Kalvarayan Hills", "Gomukhi Dam"] },
+      Kanchipuram: { history: "Ancient Pallava capital celebrated for temples, philosophy, and silk weaving heritage.", places: ["Kailasanathar Temple", "Ekambareswarar Temple"] },
+      Kanyakumari: { history: "Southern tip of India with Travancore links and major religious-cultural exchanges.", places: ["Vivekananda Rock Memorial", "Thiruvalluvar Statue"] },
+      Karur: { history: "Linked to early Chera trade routes and later known for weaving and bus-body industries.", places: ["Pasupathieswarar Temple", "Nerur Sadasiva Brahmendra Shrine"] },
+      Krishnagiri: { history: "Hill-fort frontier district with Vijayanagara, Mysore, and British period significance.", places: ["Krishnagiri Dam", "Rayakottai Fort"] },
+      Madurai: { history: "One of the oldest Tamil urban centers, heart of Pandya rule and Sangam tradition.", places: ["Meenakshi Amman Temple", "Thirumalai Nayakkar Mahal"] },
+      Mayiladuthurai: { history: "A sacred Cauvery delta region with strong Saiva temple and literary traditions.", places: ["Mayuranathaswami Temple", "Tharangambadi (Tranquebar)"] },
+      Nagapattinam: { history: "Historic Chola-era port with maritime trade links to Southeast Asia.", places: ["Velankanni Basilica", "Nagore Dargah"] },
+      Namakkal: { history: "Known for hill fort legacies and modern transport and poultry industries.", places: ["Namakkal Anjaneyar Temple", "Kolli Hills"] },
+      Nilgiris: { history: "Mountain district shaped by indigenous communities and colonial hill-station development.", places: ["Ooty Botanical Garden", "Doddabetta Peak"] },
+      Perambalur: { history: "Central Tamil region with agrarian history and megalithic archaeological traces.", places: ["Ranjankudi Fort", "Sathanur Reserve Forest"] },
+      Pudukkottai: { history: "Former princely state with rich archaeology, Jain monuments, and Chola-era art.", places: ["Sittannavasal", "Thirumayam Fort"] },
+      Ramanathapuram: { history: "Seat of Sethupathi rulers guarding pilgrim routes to Rameswaram.", places: ["Ramanathaswamy Temple", "Pamban Bridge"] },
+      Ranipet: { history: "Industrial district with Arcot Nawab-era roots and colonial cantonment history nearby.", places: ["Arcot Fort Region", "Walajah Big Mosque"] },
+      Salem: { history: "Ancient Kongu region with Chera links, later growing through steel and textile sectors.", places: ["Yercaud", "Kottai Mariamman Temple"] },
+      Sivaganga: { history: "Homeland of Maruthu brothers and anti-colonial resistance in South Tamil Nadu.", places: ["Karaikudi Heritage Streets", "Pillayarpatti Temple"] },
+      Tenkasi: { history: "Named for its Kasi Viswanathar temple and known for Western Ghats landscapes.", places: ["Courtallam Falls", "Kasi Viswanathar Temple"] },
+      Thanjavur: { history: "Imperial Chola capital, center of temple architecture, art, and classical learning.", places: ["Brihadeeswarar Temple", "Thanjavur Palace"] },
+      Theni: { history: "Cardamom hills gateway with agrarian settlements and plantation-era growth.", places: ["Meghamalai", "Vaigai Dam"] },
+      Thoothukudi: { history: "Pearl-fishing and port district with long maritime and freedom movement history.", places: ["Our Lady of Snows Basilica", "Tuticorin Harbour"] },
+      Tiruchirappalli: { history: "Rockfort city with Chola, Nayak, and colonial military significance.", places: ["Rockfort Temple", "Srirangam Temple"] },
+      Tirunelveli: { history: "Ancient Pandya zone, major missionary and educational center in colonial times.", places: ["Nellaiappar Temple", "Manimuthar Falls"] },
+      Tirupathur: { history: "Recently formed district with Javadhu hill culture and historic market routes.", places: ["Yelagiri Hills", "Jalagamparai Falls"] },
+      Tiruppur: { history: "Modern knitwear capital built from Kongu textile entrepreneurship.", places: ["Avinashi Temple", "Noyyal River Belt"] },
+      Tiruvallur: { history: "Historic northern district with temple settlements and Chennai hinterland growth.", places: ["Veeraraghava Perumal Temple", "Pulicat Lake"] },
+      Tiruvannamalai: { history: "Sacred Shaivite center famed for Arunachala hill and spiritual lineages.", places: ["Annamalaiyar Temple", "Gingee Fort"] },
+      Tiruvarur: { history: "Cauvery delta district central to Chola administration and Carnatic music heritage.", places: ["Thyagaraja Temple", "Muthupet Mangroves"] },
+      Vellore: { history: "Major fort city with early anti-British uprising in 1806 and rich education growth.", places: ["Vellore Fort", "Sripuram Golden Temple"] },
+      Viluppuram: { history: "Large historical district with Pallava-Chola traces and Gingee military history.", places: ["Gingee Fort", "Mailam Murugan Temple"] },
+      Virudhunagar: { history: "Trade district known for freedom-era political leaders and match industries.", places: ["Srivilliputhur Temple", "Ayyanar Falls"] }
+    };
+    let quizQuestions = [];
+
+    const state = {
+      currentPlayer: "",
+      playerScores: {},
+      missions: [],
+      raceProgress: 0,
+      unlockedDistrictCount: 0,
+      viewedDistrictIndex: 0,
+      awarenessReports: [],
+      selectedMissionId: null
+    };
+    const DELETE_ADMIN_NAME = "sathyadevi";
+    const DELETE_ADMIN_PASSWORD = "MZCET";
+    const OWNER_EMAIL = "sathyadevi9174@mountzion.ac.in";
+    const AUTO_EMAIL_NOTIFICATIONS = true;
+    const APP_STORAGE_KEY = "trusted_reporter_app_data_v1";
+
+    function saveAppData() {
+      try {
+        const payload = {
+          currentPlayer: state.currentPlayer,
+          playerScores: state.playerScores,
+          missions: state.missions,
+          awarenessReports: state.awarenessReports,
+          selectedMissionId: state.selectedMissionId
+        };
+        window.localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(payload));
+      } catch (error) {
+        // Ignore storage write failures quietly.
+      }
+    }
+
+    function loadAppData() {
+      try {
+        const raw = window.localStorage.getItem(APP_STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        state.currentPlayer = data.currentPlayer || "";
+        state.playerScores = data.playerScores || {};
+        state.missions = Array.isArray(data.missions) ? data.missions : [];
+        state.awarenessReports = Array.isArray(data.awarenessReports) ? data.awarenessReports : [];
+        state.selectedMissionId = data.selectedMissionId || null;
+      } catch (error) {
+        // Ignore storage read failures quietly.
+      }
+    }
+
+    const loginPage = document.getElementById("loginPage");
+    const gamePage = document.getElementById("gamePage");
+    const introStep1 = document.getElementById("introStep1");
+    const introStep2 = document.getElementById("introStep2");
+    const introStep3 = document.getElementById("introStep3");
+    const introDistrictSelect = document.getElementById("introDistrictSelect");
+    const introNext1 = document.getElementById("introNext1");
+    const introBack2 = document.getElementById("introBack2");
+    const introNext2 = document.getElementById("introNext2");
+    const languageSelect = document.getElementById("languageSelect");
+    const qrImage = document.getElementById("qrImage");
+    const qrUrlText = document.getElementById("qrUrlText");
+    const loginNameInput = document.getElementById("loginName");
+    const playTamilWelcomeBtn = document.getElementById("playTamilWelcomeBtn");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const form = document.getElementById("missionForm");
+    const playerNameInput = document.getElementById("playerName");
+    const fullNameInput = document.getElementById("fullName");
+    const ageInput = document.getElementById("age");
+    const phoneInput = document.getElementById("phone");
+    const emailInput = document.getElementById("email");
+    const districtInput = document.getElementById("district");
+    const addressInput = document.getElementById("address");
+    const newsInput = document.getElementById("newsText");
+    const imageInput = document.getElementById("imageInput");
+    const evidencePreview = document.getElementById("evidencePreview");
+    const evidenceAiQuick = document.getElementById("evidenceAiQuick");
+    const evidencePreviewNote = document.getElementById("evidencePreviewNote");
+    const scoreText = document.getElementById("scoreText");
+    const leaderText = document.getElementById("leaderText");
+    const missionCount = document.getElementById("missionCount");
+    const streakText = document.getElementById("streakText");
+    const trackFill = document.getElementById("trackFill");
+    const missionsEl = document.getElementById("missions");
+    const gameScreens = [
+      document.getElementById("gameScreen1"),
+      document.getElementById("gameScreen2"),
+      document.getElementById("gameScreen3"),
+      document.getElementById("gameScreen4"),
+      document.getElementById("gameScreen5")
+    ];
+    const gameScreenLabel = document.getElementById("gameScreenLabel");
+    const gamePrevBtn = document.getElementById("gamePrevBtn");
+    const gameNextBtn = document.getElementById("gameNextBtn");
+    const raceStatus = document.getElementById("raceStatus");
+    const nextUnlockedBtn = document.getElementById("nextUnlockedBtn");
+    const unlockCount = document.getElementById("unlockCount");
+    const districtDetail = document.getElementById("districtDetail");
+    const quizOptions = document.getElementById("quizOptions");
+    const quizFeedback = document.getElementById("quizFeedback");
+    const awarenessForm = document.getElementById("awarenessForm");
+    const issuePathInput = document.getElementById("issuePath");
+    const issueAreaInput = document.getElementById("issueArea");
+    const issueGovStatusInput = document.getElementById("issueGovStatus");
+    const issueTextInput = document.getElementById("issueText");
+    const issueSubmitBtn = document.getElementById("issueSubmitBtn");
+    const pathBoard = document.getElementById("pathBoard");
+    const allHistoryTitle = document.getElementById("allHistoryTitle");
+    const allDistrictHistoryGrid = document.getElementById("allDistrictHistoryGrid");
+    const quickSummaryTitle = document.getElementById("quickSummaryTitle");
+    const quickSummaryHint = document.getElementById("quickSummaryHint");
+    const quickSummaryList = document.getElementById("quickSummaryList");
+    const missionDetailContent = document.getElementById("missionDetailContent");
+    const detailOriginalBtn = document.getElementById("detailOriginalBtn");
+    const detailFakeBtn = document.getElementById("detailFakeBtn");
+    const detailPdfBtn = document.getElementById("detailPdfBtn");
+    const detailDeleteBtn = document.getElementById("detailDeleteBtn");
+    const sendAllEmailBtn = document.getElementById("sendAllEmailBtn");
+    const deleteAuthPage = document.getElementById("deleteAuthPage");
+    const deleteAuthName = document.getElementById("deleteAuthName");
+    const deleteAuthPassword = document.getElementById("deleteAuthPassword");
+    const deleteAuthCancelBtn = document.getElementById("deleteAuthCancelBtn");
+    const deleteAuthConfirmBtn = document.getElementById("deleteAuthConfirmBtn");
+    let pendingDeleteMissionId = null;
+    const stepEls = Array.from(document.querySelectorAll(".step"));
+    const stepProgress = document.getElementById("stepProgress");
+    const prevStepBtn = document.getElementById("prevStepBtn");
+    const nextStepBtn = document.getElementById("nextStepBtn");
+    const completeMissionBtn = document.getElementById("completeMissionBtn");
+    let currentLang = "en";
+    let currentStep = 0;
+    let introStep = 1;
+    let currentGameScreen = 0;
+    const quizState = { index: 0, answered: false };
+
+    const copy = {
+      en: {
+        step: "Mission Step",
+        of: "of",
+        points: "points",
+        shown: "shown",
+        wins: "wins",
+        noPlayers: "No players yet",
+        noMission: "No mission has more Real votes yet.",
+        loginTitle: "Trusted Reporter Login",
+        hero: "Be a hero by sharing true information",
+        loginBanner: "LEVEL 1: REPORTER RUNNER MODE",
+        loginPlaceholder: "Enter player name to start",
+        tamilWelcomeBtn: "🔊 Vanakkam",
+        startBtn: "Start Game Mission",
+        mode1: "🏃 Endless Run Feel",
+        mode2: "📢 Truth Collection",
+        mode3: "🏆 Leaderboard Challenge",
+        loginHint: "Login first, then move page by page like a game.",
+        raceTitle: "🧠 Quick Quiz Challenge",
+        raceBoost: "Choose Option",
+        raceNext: "Next Question",
+        raceStatus: "Choose the best answer. Correct +10, wrong -5.",
+        raceUnlock: "Question",
+        raceHelp: "Answer quiz questions to increase score.",
+        raceProgress: "Quiz progress",
+        raceWon: "Correct answer! +10 points.",
+        raceLeft: "Option",
+        raceRight: "Answer",
+        intro1Title: "Tamil Nadu",
+        intro1Text: "Welcome to Trusted Reporter Game",
+        intro2Title: "Select Your District",
+        intro2Text: "Choose one of Tamil Nadu 38 districts",
+        pageLabel: "Page",
+        pageOf: "of",
+        pageNames: ["Race", "Mission Form", "Missions", "Awareness", "Full Detail"],
+        gamePrevPage: "⬅ Previous Page",
+        gameNextPage: "Next Page ➡",
+        detailPageTitle: "📄 Full Mission Detail",
+        detailScoreRule: "Original news: +10 points | Fake detail: -5 points",
+        noDetailSelected: "Select a mission and click View Details.",
+        evidencePreviewNote: "Evidence preview will appear immediately.",
+        tnSlogan: "Tamil Nadu is our home - protect truth, protect people.",
+        emailStoreLine: "All detailed reports are stored via email: sathyadevi9174@mountzion.ac.in",
+        deleteAuthTitle: "🔐 Delete Verification",
+        deleteAuthNamePlaceholder: "Enter admin name",
+        deleteAuthPasswordPlaceholder: "Enter delete password",
+        deleteAuthCancel: "Cancel",
+        deleteAuthConfirm: "Confirm Delete",
+        deleteAuthHint: "Only sathyadevi can delete mission records.",
+        wrongPasswordLine: "Wrong password is delete. Dont play. Tamil Nadu is our home.",
+        sendAllEmail: "Send All Reports ✉️",
+        emailSubject: "Trusted Reporter - All Reports",
+        emailNoData: "No mission or awareness data available to send.",
+        introNext: "Next ➡",
+        introBack: "⬅ Back",
+        labels: {
+          history: "History",
+          famousPlaces: "Famous places",
+          person: "Person",
+          district: "District",
+          age: "Age",
+          phone: "Phone",
+          email: "Email",
+          address: "Address",
+          real: "Real ✅",
+          original: "Original ✅",
+          fake: "Fake ❌",
+          edit: "Edit ✏️",
+          delete: "Delete 🗑️",
+          pdf: "PDF 📄",
+          view: "View Details 👁️"
+        },
+        ai: {
+          title: "AI Evidence Check",
+          likelyReal: "Likely real",
+          suspicious: "Suspicious (possible AI-generated)",
+          note: "Auto-check only, verify manually."
+        },
+        awareness: [
+          "Cross-check breaking news before you share. Trusted reports keep communities safe.",
+          "Use district details and proof images. Local context improves report reliability.",
+          "Vote fairly: mark Real for verified facts and Fake for misleading information."
+        ],
+        issuePaths: {
+          road: "Road Issues",
+          criminal: "Criminal Issues",
+          main: "Main Public Issues",
+          utilities: "Utilities Issues"
+        },
+        awarenessFormTitle: "📌 Report Main Issues by Path",
+        awarenessFormHint: "People can add local problems path-by-path. Reports appear below.",
+        issuePathDefault: "Select issue path",
+        issueAreaPlaceholder: "Area or street name",
+        issueTextPlaceholder: "Type issue details...",
+        issueSubmit: "Add Issue Report",
+        noIssues: "No reports yet in this path.",
+        allHistoryTitle: "📚 All 38 District Histories",
+        quickSummaryTitle: "📋 Quick Detail Box",
+        quickSummaryHint: "Shows only Name, Age, District, Date, Time.",
+        issueGovStatusDefault: "Government response status",
+        issueGovStatusLabel: "Govt status",
+        govtRatings: {
+          take_action: "Take Action",
+          excellent: "Excellent",
+          average: "Average",
+          poor: "Poor"
+        },
+        gameTitle: "🛡️ Trusted Reporter Game",
+        scoreTitle: "🎯 Player Score",
+        leaderTitle: "🏆 Leaderboard (Top Player)",
+        trustedTitle: "📢 Trusted Missions",
+        streakTitle: "🔥 Mission Streak",
+        stepHints: [
+          "Step 1: Enter your player identity.",
+          "Step 2: Capture people information.",
+          "Step 3: Add contact details.",
+          "Step 4: Record place details.",
+          "Step 5: Write your trusted report.",
+          "Step 6: Upload compulsory image or video evidence to finish mission."
+        ],
+        back: "⬅ Back",
+        next: "Next ➡",
+        complete: "Complete Mission",
+        filterHint: "Only missions with more Real votes than Fake votes are shown below.",
+        gameModeHint: "Game mode: Create, review, update, or remove missions like a fast action run.",
+        missionsTitle: "📜 Missions",
+        awarenessTitle: "🧠 Awareness Zone",
+        fields: {
+          playerName: "Player name",
+          fullName: "Person full name",
+          age: "Person age",
+          phone: "Phone number",
+          email: "Email address",
+          districtDefault: "Select Tamil Nadu district",
+          address: "Address details...",
+          news: "Submit your news report..."
+        },
+        alerts: {
+          completeStep: "Complete the current step before moving forward.",
+          speechNotSupported: "Speech is not supported in this browser.",
+          enterLogin: "Enter player name to login."
+        }
+      },
+      ta: {
+        step: "பணி படி",
+        of: "இல்",
+        points: "புள்ளிகள்",
+        shown: "காண்பிக்கப்பட்டது",
+        wins: "வெற்றிகள்",
+        noPlayers: "இன்னும் வீரர்கள் இல்லை",
+        noMission: "Real வாக்குகள் அதிகமான பணி இன்னும் இல்லை.",
+        loginTitle: "Trusted Reporter உள்நுழைவு",
+        hero: "உண்மையான தகவலை பகிர்ந்து ஹீரோவாகுங்கள்",
+        loginBanner: "நிலை 1: ரிப்போர்டர் ரன்னர் முறை",
+        loginPlaceholder: "தொடங்க வீரர் பெயரை உள்ளிடவும்",
+        tamilWelcomeBtn: "🔊 வணக்கம்",
+        startBtn: "விளையாட்டு பணியை தொடங்கு",
+        mode1: "🏃 முடிவில்லா ஓட்ட உணர்வு",
+        mode2: "📢 உண்மை தகவல் சேகரிப்பு",
+        mode3: "🏆 முன்னிலை சவால்",
+        loginHint: "முதல் உள்நுழைந்து, பிறகு விளையாட்டு போல படிப்படியாக செல்லுங்கள்.",
+        raceTitle: "🧠 விரைவு வினாடி வினா சவால்",
+        raceBoost: "விருப்பத்தை தேர்வு செய்",
+        raceNext: "அடுத்த கேள்வி",
+        raceStatus: "சிறந்த பதிலை தேர்வு செய். சரி +10, தவறு -5.",
+        raceUnlock: "கேள்வி",
+        raceHelp: "வினாடி வினா கேள்விகளுக்கு பதிலளித்து மதிப்பெண் பெறுங்கள்.",
+        raceProgress: "வினாடி வினா முன்னேற்றம்",
+        raceWon: "சரி பதில்! +10 புள்ளிகள்.",
+        raceLeft: "விருப்பம்",
+        raceRight: "பதில்",
+        intro1Title: "தமிழ்நாடு",
+        intro1Text: "Trusted Reporter விளையாட்டிற்கு வரவேற்கிறோம்",
+        intro2Title: "உங்கள் மாவட்டத்தை தேர்வு செய்யவும்",
+        intro2Text: "தமிழ்நாடு 38 மாவட்டங்களில் ஒன்றை தேர்வு செய்யவும்",
+        pageLabel: "பக்கம்",
+        pageOf: "இல்",
+        pageNames: ["ரேஸ்", "பணி படிவம்", "பணிகள்", "விழிப்புணர்வு", "முழு விவரம்"],
+        gamePrevPage: "⬅ முந்தைய பக்கம்",
+        gameNextPage: "அடுத்த பக்கம் ➡",
+        detailPageTitle: "📄 முழு பணி விவரம்",
+        detailScoreRule: "அசல் செய்தி: +10 புள்ளிகள் | போலி விவரம்: -5 புள்ளிகள்",
+        noDetailSelected: "ஒரு பணியை தேர்ந்து View Details அழுத்தவும்.",
+        evidencePreviewNote: "ஆதார முன்னோட்டம் உடனே காட்டப்படும்.",
+        tnSlogan: "தமிழ்நாடு எங்கள் வீடு - உண்மையை காப்போம், மக்களை காப்போம்.",
+        emailStoreLine: "அனைத்து விரிவான அறிக்கைகளும் மின்னஞ்சல் மூலம் சேமிக்கப்படும்: sathyadevi9174@mountzion.ac.in",
+        deleteAuthTitle: "🔐 நீக்கு சரிபார்ப்பு",
+        deleteAuthNamePlaceholder: "நிர்வாகி பெயரை உள்ளிடவும்",
+        deleteAuthPasswordPlaceholder: "நீக்கு கடவுச்சொல்லை உள்ளிடவும்",
+        deleteAuthCancel: "ரத்து செய்",
+        deleteAuthConfirm: "நீக்கத்தை உறுதிப்படுத்து",
+        deleteAuthHint: "sathyadevi மட்டும் பணி பதிவுகளை நீக்கலாம்.",
+        wrongPasswordLine: "தவறான கடவுச்சொல் is delete. Dont play. Tamil Nadu is our home.",
+        sendAllEmail: "அனைத்து அறிக்கைகளையும் மின்னஞ்சலுக்கு அனுப்பு ✉️",
+        emailSubject: "Trusted Reporter - அனைத்து அறிக்கைகள்",
+        emailNoData: "அனுப்புவதற்கு பணி அல்லது விழிப்புணர்வு தகவல்கள் இல்லை.",
+        introNext: "அடுத்து ➡",
+        introBack: "⬅ பின்",
+        labels: {
+          history: "வரலாறு",
+          famousPlaces: "புகழ்பெற்ற இடங்கள்",
+          person: "நபர்",
+          district: "மாவட்டம்",
+          age: "வயது",
+          phone: "தொலைபேசி",
+          email: "மின்னஞ்சல்",
+          address: "முகவரி",
+          real: "உண்மை ✅",
+          original: "அசல் ✅",
+          fake: "பொய் ❌",
+          edit: "திருத்து ✏️",
+          delete: "நீக்கு 🗑️",
+          pdf: "PDF 📄",
+          view: "விவரம் பார் 👁️"
+        },
+        ai: {
+          title: "AI ஆதார சரிபார்ப்பு",
+          likelyReal: "உண்மையாக இருக்கலாம்",
+          suspicious: "சந்தேகம் (AI உருவாக்கமாக இருக்கலாம்)",
+          note: "இது தானியங்கி சரிபார்ப்பு மட்டும்; கைமுறை சரிபார்க்கவும்."
+        },
+        awareness: [
+          "பகிர்வதற்கு முன் செய்தியை சரிபார்க்கவும். நம்பகமான தகவல் சமூகத்தை பாதுகாக்கும்.",
+          "மாவட்ட விவரங்களும் ஆதாரப் படங்களும் சேர்க்கவும். இது நம்பகத்தன்மையை உயர்த்தும்.",
+          "நியாயமாக வாக்களிக்கவும்: சரிபார்த்த தகவலுக்கு Real, தவறான தகவலுக்கு Fake."
+        ],
+        issuePaths: {
+          road: "சாலை பிரச்சினைகள்",
+          criminal: "குற்றவியல் பிரச்சினைகள்",
+          main: "முக்கிய பொதுப் பிரச்சினைகள்",
+          utilities: "மின்சாரம் / தண்ணீர் பிரச்சினைகள்"
+        },
+        awarenessFormTitle: "📌 பாதை அடிப்படையில் முக்கிய பிரச்சினைகளை பதிவு செய்யவும்",
+        awarenessFormHint: "மக்கள் தங்களுடைய பகுதிச் சிக்கல்களை பாதை அடிப்படையில் சேர்க்கலாம். கீழே காட்டப்படும்.",
+        issuePathDefault: "பிரச்சினை பாதையை தேர்வு செய்யவும்",
+        issueAreaPlaceholder: "பகுதி அல்லது தெரு பெயர்",
+        issueTextPlaceholder: "பிரச்சினை விவரத்தை எழுதவும்...",
+        issueSubmit: "பிரச்சினை அறிக்கையை சேர்",
+        noIssues: "இந்த பாதையில் இன்னும் அறிக்கைகள் இல்லை.",
+        allHistoryTitle: "📚 38 மாவட்ட வரலாறுகள்",
+        quickSummaryTitle: "📋 விரைவு விவர பெட்டி",
+        quickSummaryHint: "பெயர், வயது, மாவட்டம், தேதி, நேரம் மட்டும் காட்டப்படும்.",
+        issueGovStatusDefault: "அரசு நடவடிக்கை நிலை",
+        issueGovStatusLabel: "அரசு நிலை",
+        govtRatings: {
+          take_action: "நடவடிக்கை எடுக்கவும்",
+          excellent: "மிக சிறப்பு",
+          average: "சராசரி",
+          poor: "மோசம்"
+        },
+        gameTitle: "🛡️ Trusted Reporter விளையாட்டு",
+        scoreTitle: "🎯 வீரர் மதிப்பெண்",
+        leaderTitle: "🏆 முன்னணி பட்டியல் (சிறந்த வீரர்)",
+        trustedTitle: "📢 நம்பகமான பணிகள்",
+        streakTitle: "🔥 பணி தொடர்",
+        stepHints: [
+          "படி 1: வீரர் அடையாளத்தை உள்ளிடவும்.",
+          "படி 2: நபர் தகவலை பதிவு செய்யவும்.",
+          "படி 3: தொடர்பு விவரங்களை சேர்க்கவும்.",
+          "படி 4: இட விவரங்களை பதிவு செய்யவும்.",
+          "படி 5: உங்கள் செய்தி அறிக்கையை எழுதவும்.",
+          "படி 6: கட்டாயமாக படம் அல்லது வீடியோ ஆதாரம் பதிவேற்றி பணியை முடிக்கவும்."
+        ],
+        back: "⬅ பின்",
+        next: "அடுத்து ➡",
+        complete: "பணியை முடி",
+        filterHint: "Real வாக்குகள் Fake விட அதிகமான பணிகளே கீழே காட்டப்படும்.",
+        gameModeHint: "விளையாட்டு முறை: வேகமான ரன்னர் போல உருவாக்கு, மதிப்பிடு, திருத்து, நீக்கு.",
+        missionsTitle: "📜 பணிகள்",
+        awarenessTitle: "🧠 விழிப்புணர்வு பகுதி",
+        fields: {
+          playerName: "வீரர் பெயர்",
+          fullName: "நபரின் முழுப்பெயர்",
+          age: "நபரின் வயது",
+          phone: "தொலைபேசி எண்",
+          email: "மின்னஞ்சல் முகவரி",
+          districtDefault: "தமிழ்நாடு மாவட்டத்தை தேர்வு செய்யவும்",
+          address: "முகவரி விவரங்கள்...",
+          news: "உங்கள் செய்தி அறிக்கையை பதிவு செய்யவும்..."
+        },
+        alerts: {
+          completeStep: "அடுத்த படிக்கு செல்ல முன் இந்த படியை முடிக்கவும்.",
+          speechNotSupported: "இந்த உலாவியில் குரல் வசதி இல்லை.",
+          enterLogin: "உள்நுழைய வீரர் பெயரை உள்ளிடவும்."
+        }
+      }
+    };
+
+    function t() {
+      return copy[currentLang];
+    }
+
+    function getDistrictDisplayName(districtName) {
+      if (currentLang === "ta") {
+        return districtTamilNames[districtName] || districtName;
+      }
+      return districtName;
+    }
+
+    function buildQuizQuestions() {
+      const districtQs = tamilNaduDistricts.map((district) => {
+        const info = districtKnowledge[district];
+        const correctPlace = info.places[0];
+        const wrongPlaces = tamilNaduDistricts
+          .filter((d) => d !== district)
+          .map((d) => districtKnowledge[d].places[0])
+          .slice(0, 3);
+        const optionsEn = [correctPlace, ...wrongPlaces].sort(() => Math.random() - 0.5);
+        const answer = optionsEn.indexOf(correctPlace);
+        return {
+          enQuestion: `Which is a famous place in ${district}?`,
+          taQuestion: `${districtTamilNames[district] || district} மாவட்டத்தில் உள்ள புகழ்பெற்ற இடம் எது?`,
+          options: { en: optionsEn, ta: optionsEn },
+          answer
+        };
+      });
+
+      const districtHistoryQs = tamilNaduDistricts.map((district) => {
+        const info = districtKnowledge[district];
+        const wrongDistricts = tamilNaduDistricts.filter((d) => d !== district).slice(0, 3);
+        const optionsEn = [district, ...wrongDistricts].sort(() => Math.random() - 0.5);
+        return {
+          enQuestion: `This district history says: "${info.history}" Which district is this?`,
+          taQuestion: `இந்த வரலாறு: "${info.history}" இது எந்த மாவட்டம்?`,
+          options: {
+            en: optionsEn,
+            ta: optionsEn.map((name) => districtTamilNames[name] || name)
+          },
+          answer: optionsEn.indexOf(district)
+        };
+      });
+
+      const mathQs = Array.from({ length: 10 }).map(() => {
+        const a = Math.floor(Math.random() * 12) + 1;
+        const b = Math.floor(Math.random() * 12) + 1;
+        const correct = a * b;
+        const options = [correct, correct + 2, Math.max(1, correct - 3), correct + 5].sort(() => Math.random() - 0.5);
+        return {
+          enQuestion: `Multiplication: ${a} x ${b} = ?`,
+          taQuestion: `பெருக்கல்: ${a} x ${b} = ?`,
+          options: { en: options.map(String), ta: options.map(String) },
+          answer: options.indexOf(correct)
+        };
+      });
+
+      quizQuestions = [...districtQs, ...districtHistoryQs, ...mathQs];
+    }
+
+    function updateQrCode(url) {
+      const safeUrl = encodeURIComponent(url);
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${safeUrl}`;
+      qrUrlText.textContent = url;
+    }
+
+    function applyLanguage() {
+      const c = t();
+      document.documentElement.lang = currentLang;
+      document.getElementById("intro1Title").textContent = c.intro1Title;
+      document.getElementById("intro1Text").textContent = c.intro1Text;
+      document.getElementById("intro2Title").textContent = c.intro2Title;
+      document.getElementById("intro2Text").textContent = c.intro2Text;
+      introNext1.textContent = c.introNext;
+      introBack2.textContent = c.introBack;
+      introNext2.textContent = c.introNext;
+      gamePrevBtn.textContent = c.gamePrevPage;
+      gameNextBtn.textContent = c.gameNextPage;
+      document.getElementById("loginTitle").textContent = c.loginTitle;
+      document.getElementById("heroText").textContent = c.hero;
+      document.getElementById("loginBanner").textContent = c.loginBanner;
+      loginNameInput.placeholder = c.fields.playerName;
+      playTamilWelcomeBtn.textContent = c.tamilWelcomeBtn;
+      startGameBtn.textContent = c.startBtn;
+      document.getElementById("mode1").textContent = c.mode1;
+      document.getElementById("mode2").textContent = c.mode2;
+      document.getElementById("mode3").textContent = c.mode3;
+      document.getElementById("loginHint").textContent = c.loginHint;
+      document.getElementById("raceTitle").textContent = c.raceTitle;
+      nextUnlockedBtn.textContent = c.raceNext;
+      document.getElementById("gameTitle").textContent = c.gameTitle;
+      document.getElementById("gameHeroText").textContent = c.hero;
+      document.getElementById("scoreTitle").textContent = c.scoreTitle;
+      document.getElementById("leaderTitle").textContent = c.leaderTitle;
+      document.getElementById("trustedTitle").textContent = c.trustedTitle;
+      document.getElementById("streakTitle").textContent = c.streakTitle;
+      document.getElementById("stepHint1").textContent = c.stepHints[0];
+      document.getElementById("stepHint2").textContent = c.stepHints[1];
+      document.getElementById("stepHint3").textContent = c.stepHints[2];
+      document.getElementById("stepHint4").textContent = c.stepHints[3];
+      document.getElementById("stepHint5").textContent = c.stepHints[4];
+      document.getElementById("stepHint6").textContent = c.stepHints[5];
+      prevStepBtn.textContent = c.back;
+      nextStepBtn.textContent = c.next;
+      completeMissionBtn.textContent = c.complete;
+      document.getElementById("filterHint").textContent = c.filterHint;
+      document.getElementById("gameModeHint").textContent = c.gameModeHint;
+      document.getElementById("missionsTitle").textContent = c.missionsTitle;
+      document.getElementById("awarenessTitle").textContent = c.awarenessTitle;
+      document.getElementById("detailPageTitle").textContent = c.detailPageTitle;
+      document.getElementById("detailScoreRule").textContent = c.detailScoreRule;
+      evidencePreviewNote.textContent = c.evidencePreviewNote;
+      document.getElementById("tnSloganLine").textContent = c.tnSlogan;
+      document.getElementById("emailStoreLine").textContent = c.emailStoreLine;
+      detailOriginalBtn.textContent = c.labels.original;
+      detailFakeBtn.textContent = c.labels.fake;
+      detailPdfBtn.textContent = c.labels.pdf;
+      detailDeleteBtn.textContent = c.labels.delete;
+      sendAllEmailBtn.textContent = c.sendAllEmail;
+      document.getElementById("deleteAuthTitle").textContent = c.deleteAuthTitle;
+      deleteAuthName.placeholder = c.deleteAuthNamePlaceholder;
+      deleteAuthPassword.placeholder = c.deleteAuthPasswordPlaceholder;
+      deleteAuthCancelBtn.textContent = c.deleteAuthCancel;
+      deleteAuthConfirmBtn.textContent = c.deleteAuthConfirm;
+      document.getElementById("deleteAuthHint").textContent = c.deleteAuthHint;
+      document.getElementById("awareness1").textContent = c.awareness[0];
+      document.getElementById("awareness2").textContent = c.awareness[1];
+      document.getElementById("awareness3").textContent = c.awareness[2];
+      document.getElementById("awarenessFormTitle").textContent = c.awarenessFormTitle;
+      document.getElementById("awarenessFormHint").textContent = c.awarenessFormHint;
+      issueSubmitBtn.textContent = c.issueSubmit;
+      allHistoryTitle.textContent = c.allHistoryTitle;
+      quickSummaryTitle.textContent = c.quickSummaryTitle;
+      quickSummaryHint.textContent = c.quickSummaryHint;
+
+      playerNameInput.placeholder = c.fields.playerName;
+      fullNameInput.placeholder = c.fields.fullName;
+      ageInput.placeholder = c.fields.age;
+      phoneInput.placeholder = c.fields.phone;
+      emailInput.placeholder = c.fields.email;
+      addressInput.placeholder = c.fields.address;
+      newsInput.placeholder = c.fields.news;
+      districtInput.options[0].textContent = c.fields.districtDefault;
+      introDistrictSelect.options[0].textContent = c.fields.districtDefault;
+      issuePathInput.options[0].textContent = c.issuePathDefault;
+      issuePathInput.options[1].textContent = c.issuePaths.road;
+      issuePathInput.options[2].textContent = c.issuePaths.criminal;
+      issuePathInput.options[3].textContent = c.issuePaths.main;
+      issuePathInput.options[4].textContent = c.issuePaths.utilities;
+      issueGovStatusInput.options[0].textContent = c.issueGovStatusDefault;
+      issueGovStatusInput.options[1].textContent = c.govtRatings.take_action;
+      issueGovStatusInput.options[2].textContent = c.govtRatings.excellent;
+      issueGovStatusInput.options[3].textContent = c.govtRatings.average;
+      issueGovStatusInput.options[4].textContent = c.govtRatings.poor;
+      issueAreaInput.placeholder = c.issueAreaPlaceholder;
+      issueTextInput.placeholder = c.issueTextPlaceholder;
+      Array.from(districtInput.options).forEach((option, index) => {
+        if (index === 0) return;
+        option.textContent = getDistrictDisplayName(option.value);
+      });
+      Array.from(introDistrictSelect.options).forEach((option, index) => {
+        if (index === 0) return;
+        option.textContent = getDistrictDisplayName(option.value);
+      });
+
+      updateScore();
+      updateLeaderboard();
+      updateStreak();
+      renderSteps();
+      renderGameScreens();
+      renderMissions();
+      renderQuickSummary();
+      renderDistrictDetail();
+      renderAwarenessBoard();
+      renderAllDistrictHistory();
+      if (imageInput.files[0]) {
+        renderEvidencePreview(imageInput.files[0]);
+      }
+    }
+
+    tamilNaduDistricts.forEach((district) => {
+      const option = document.createElement("option");
+      option.value = district;
+      option.textContent = district;
+      districtInput.appendChild(option);
+    });
+    const introDefaultOption = document.createElement("option");
+    introDefaultOption.value = "";
+    introDefaultOption.textContent = "Select Tamil Nadu district";
+    introDistrictSelect.appendChild(introDefaultOption);
+    tamilNaduDistricts.forEach((district) => {
+      const option = document.createElement("option");
+      option.value = district;
+      option.textContent = district;
+      introDistrictSelect.appendChild(option);
+    });
+    buildQuizQuestions();
+
+    function renderIntroSteps() {
+      introStep1.classList.toggle("intro-hidden", introStep !== 1);
+      introStep2.classList.toggle("intro-hidden", introStep !== 2);
+      introStep3.classList.toggle("intro-hidden", introStep !== 3);
+    }
+
+    function renderGameScreens() {
+      gameScreens.forEach((screen, index) => {
+        screen.classList.toggle("active", index === currentGameScreen);
+      });
+      gamePrevBtn.style.display = currentGameScreen === 0 ? "none" : "block";
+      gameNextBtn.style.display = currentGameScreen === gameScreens.length - 1 ? "none" : "block";
+      gameScreenLabel.textContent = `${t().pageLabel} ${currentGameScreen + 1} ${t().pageOf} ${gameScreens.length}: ${t().pageNames[currentGameScreen]}`;
+      detailDeleteBtn.style.display = "block";
+    }
+
+    function renderDistrictDetail() {
+      const q = quizQuestions[quizState.index];
+      const questionText = currentLang === "ta" ? q.taQuestion : q.enQuestion;
+      const opts = currentLang === "ta" ? q.options.ta : q.options.en;
+      unlockCount.textContent = `Q${quizState.index + 1} / ${quizQuestions.length}`;
+      raceStatus.textContent = t().raceStatus;
+      districtDetail.textContent = questionText;
+      quizOptions.innerHTML = "";
+      quizFeedback.textContent = "";
+      opts.forEach((label, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ghost-btn";
+        btn.textContent = label;
+        btn.addEventListener("click", () => answerQuiz(idx));
+        quizOptions.appendChild(btn);
+      });
+      nextUnlockedBtn.style.visibility = "hidden";
+      quizState.answered = false;
+    }
+
+    function answerQuiz(selectedIndex) {
+      if (quizState.answered) return;
+      const q = quizQuestions[quizState.index];
+      const isCorrect = selectedIndex === q.answer;
+      const current = state.playerScores[state.currentPlayer] || 0;
+      state.playerScores[state.currentPlayer] = current + (isCorrect ? 10 : -5);
+      saveAppData();
+      quizFeedback.textContent = isCorrect ? `${t().labels.original} +10` : `${t().labels.fake} -5`;
+      quizState.answered = true;
+      nextUnlockedBtn.style.visibility = "visible";
+      updateScore();
+      updateLeaderboard();
+    }
+
+    function nextQuizQuestion() {
+      if (!quizState.answered) return;
+      quizState.index = (quizState.index + 1) % quizQuestions.length;
+      renderDistrictDetail();
+    }
+
+    function renderAwarenessBoard() {
+      const pathOrder = ["road", "criminal", "main", "utilities"];
+      pathBoard.innerHTML = "";
+
+      pathOrder.forEach((pathKey) => {
+        const column = document.createElement("section");
+        column.className = "path-column";
+        const reports = state.awarenessReports.filter((item) => item.path === pathKey);
+
+        let reportsHtml = "";
+        if (!reports.length) {
+          reportsHtml = `<div class="issue-item">${t().noIssues}</div>`;
+        } else {
+          reportsHtml = reports.map((report) => `
+            <div class="issue-item">
+              <strong>${report.area}</strong><br />
+              <span>${report.text}</span><br />
+              <small>${t().issueGovStatusLabel}: ${t().govtRatings[report.govStatus]}</small><br />
+              <small>By ${report.playerName}</small>
+            </div>
+          `).join("");
+        }
+
+        column.innerHTML = `
+          <div class="path-title">${t().issuePaths[pathKey]}</div>
+          ${reportsHtml}
+        `;
+        pathBoard.appendChild(column);
+      });
+    }
+
+    function renderAllDistrictHistory() {
+      allDistrictHistoryGrid.innerHTML = "";
+      tamilNaduDistricts.forEach((district) => {
+        const info = districtKnowledge[district];
+        const card = document.createElement("article");
+        card.className = "history-card";
+        card.innerHTML = `
+          <strong>${getDistrictDisplayName(district)}</strong><br />
+          <span><strong>${t().labels.history}:</strong> ${info.history}</span><br />
+          <span><strong>${t().labels.famousPlaces}:</strong> ${info.places.join(", ")}</span>
+        `;
+        allDistrictHistoryGrid.appendChild(card);
+      });
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return { date: "-", time: "-" };
+      const d = new Date(ts);
+      return {
+        date: d.toLocaleDateString(),
+        time: d.toLocaleTimeString()
+      };
+    }
+
+    function renderQuickSummary() {
+      quickSummaryList.innerHTML = "";
+      if (!state.missions.length && !state.awarenessReports.length) {
+        quickSummaryList.innerHTML = `<div class="empty">${t().noMission}</div>`;
+        return;
+      }
+
+      const missionItems = state.missions.map((m) => ({
+        name: m.fullName || m.playerName || "-",
+        age: m.age || "-",
+        district: getDistrictDisplayName(m.district || "-"),
+        createdAt: m.createdAt || null
+      }));
+
+      const issueItems = state.awarenessReports.map((r) => ({
+        name: r.playerName || "-",
+        age: "-",
+        district: "-",
+        createdAt: r.createdAt || null
+      }));
+
+      const allItems = [...missionItems, ...issueItems]
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .slice(0, 1000);
+
+      allItems.forEach((item, index) => {
+        const dt = formatDateTime(item.createdAt);
+        const row = document.createElement("article");
+        row.className = "history-card";
+        row.innerHTML = `
+          <strong>${index + 1}. ${item.name}</strong><br />
+          <span><strong>${t().labels.age}:</strong> ${item.age}</span><br />
+          <span><strong>${t().labels.district}:</strong> ${item.district}</span><br />
+          <span><strong>Date:</strong> ${dt.date}</span><br />
+          <span><strong>Time:</strong> ${dt.time}</span>
+        `;
+        quickSummaryList.appendChild(row);
+      });
+    }
+
+
+    function isStepValid(stepIndex) {
+      if (stepIndex === 0) {
+        return Boolean(playerNameInput.value.trim());
+      }
+      if (stepIndex === 1) {
+        return Boolean(fullNameInput.value.trim()) && Boolean(ageInput.value);
+      }
+      if (stepIndex === 2) {
+        return Boolean(phoneInput.value.trim()) && Boolean(emailInput.value.trim());
+      }
+      if (stepIndex === 3) {
+        return Boolean(districtInput.value);
+      }
+      if (stepIndex === 4) {
+        return Boolean(newsInput.value.trim());
+      }
+      if (stepIndex === 5) {
+        return imageInput.files.length > 0;
+      }
+      return true;
+    }
+
+    function renderSteps() {
+      stepEls.forEach((stepEl, index) => {
+        stepEl.classList.toggle("active", index === currentStep);
+      });
+
+      stepProgress.textContent = `${t().step} ${currentStep + 1} ${t().of} ${stepEls.length}`;
+      prevStepBtn.style.display = currentStep === 0 ? "none" : "block";
+      nextStepBtn.style.display = currentStep === stepEls.length - 1 ? "none" : "block";
+      completeMissionBtn.style.display = currentStep === stepEls.length - 1 ? "block" : "none";
+    }
+
+    function goNextStep() {
+      if (!isStepValid(currentStep)) {
+        window.alert(t().alerts.completeStep);
+        return;
+      }
+      currentStep = Math.min(stepEls.length - 1, currentStep + 1);
+      renderSteps();
+    }
+
+    function goPrevStep() {
+      currentStep = Math.max(0, currentStep - 1);
+      renderSteps();
+    }
+
+    function updateScore() {
+      const score = state.playerScores[state.currentPlayer] || 0;
+      scoreText.textContent = `${score} ${t().points}`;
+      const width = Math.max(0, Math.min(100, score));
+      trackFill.style.width = `${width}%`;
+    }
+
+    function updateLeaderboard() {
+      const players = Object.entries(state.playerScores);
+      if (!players.length) {
+        leaderText.textContent = t().noPlayers;
+        return;
+      }
+      const [name, score] = players.reduce((best, player) =>
+        player[1] > best[1] ? player : best
+      );
+      leaderText.textContent = `${name}: ${score} ${t().points}`;
+    }
+
+    function voteMission(missionId, voteType) {
+      const mission = state.missions.find((item) => item.id === missionId);
+      if (!mission) {
+        return;
+      }
+
+      if (voteType === "real") {
+        mission.realVotes += 1;
+        state.playerScores[mission.playerName] = (state.playerScores[mission.playerName] || 0) + 10;
+      } else {
+        mission.fakeVotes += 1;
+        state.playerScores[mission.playerName] = (state.playerScores[mission.playerName] || 0) - 5;
+      }
+      saveAppData();
+
+      updateScore();
+      updateLeaderboard();
+      updateStreak();
+      renderMissions();
+    }
+
+    function updateStreak() {
+      const visibleMissions = state.missions.filter((mission) => mission.realVotes > mission.fakeVotes);
+      streakText.textContent = `${visibleMissions.length} ${t().wins}`;
+    }
+
+    function editMission(missionId) {
+      const mission = state.missions.find((item) => item.id === missionId);
+      if (!mission) {
+        return;
+      }
+      const updatedNews = window.prompt("Update mission news:", mission.newsText);
+      if (updatedNews === null) {
+        return;
+      }
+      const cleanNews = updatedNews.trim();
+      if (!cleanNews) {
+        return;
+      }
+      mission.newsText = cleanNews;
+      saveAppData();
+      renderMissions();
+    }
+
+    function canDeleteMissions() {
+      return (state.currentPlayer || "").trim().toLowerCase() === DELETE_ADMIN_NAME;
+    }
+
+    function getSelectedMission() {
+      return state.missions.find((item) => item.id === state.selectedMissionId) || null;
+    }
+
+    function assessEvidence(file) {
+      let score = 0;
+      const reasons = [];
+      const name = (file.name || "").toLowerCase();
+      const type = (file.type || "").toLowerCase();
+      const sizeKb = Math.round((file.size || 0) / 1024);
+
+      if (/(ai|generated|midjourney|stable|sdxl|deepfake)/.test(name)) {
+        score += 55;
+        reasons.push("Filename pattern");
+      }
+      if (type.includes("webp")) {
+        score += 12;
+        reasons.push("WEBP format");
+      }
+      if (sizeKb < 40) {
+        score += 18;
+        reasons.push("Very small file");
+      }
+      if (type.startsWith("video/") && sizeKb < 200) {
+        score += 20;
+        reasons.push("Unusually tiny video");
+      }
+
+      const suspicious = score >= 45;
+      return {
+        score,
+        suspicious,
+        summary: suspicious ? t().ai.suspicious : t().ai.likelyReal,
+        reasons: reasons.length ? reasons.join(", ") : "No strong AI indicators"
+      };
+    }
+
+    function renderEvidencePreview(file) {
+      if (!file) {
+        evidencePreview.innerHTML = "";
+        evidenceAiQuick.textContent = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const url = reader.result;
+        if ((file.type || "").startsWith("video/")) {
+          evidencePreview.innerHTML = `<video src="${url}" class="preview" controls></video>`;
+        } else {
+          evidencePreview.innerHTML = `<img src="${url}" alt="Evidence preview" class="preview" />`;
+        }
+      };
+      reader.readAsDataURL(file);
+
+      const ai = assessEvidence(file);
+      evidenceAiQuick.textContent = `${t().ai.title}: ${ai.summary} (${ai.score}%) - ${t().ai.note}`;
+    }
+
+    function openMissionDetail(missionId) {
+      state.selectedMissionId = missionId;
+      currentGameScreen = 4;
+      renderGameScreens();
+      renderMissionDetailPage();
+    }
+
+    function renderMissionDetailPage() {
+      const mission = getSelectedMission();
+      if (!mission) {
+        missionDetailContent.textContent = t().noDetailSelected;
+        return;
+      }
+      missionDetailContent.innerHTML = `
+        <strong>🧑 ${mission.playerName}</strong><br />
+        <span>📍 ${getDistrictDisplayName(mission.district)}</span><br />
+        <span>${mission.newsText}</span><br /><br />
+        <span><strong>${t().labels.person}:</strong> ${mission.fullName} (${t().labels.age}: ${mission.age})</span><br />
+        <span><strong>${t().labels.phone}:</strong> ${mission.phone}</span><br />
+        <span><strong>${t().labels.email}:</strong> ${mission.email}</span><br />
+        <span><strong>${t().labels.address}:</strong> ${mission.address}</span><br />
+        <span><strong>${t().ai.title}:</strong> ${mission.aiSummary} (${mission.aiScore}%)</span><br />
+        <span><strong>Signals:</strong> ${mission.aiReasons}</span><br />
+        <span><strong>${t().labels.original}:</strong> ${mission.realVotes} | <strong>${t().labels.fake}:</strong> ${mission.fakeVotes}</span>
+      `;
+    }
+
+    function sendAllReportsEmail() {
+      if (!state.missions.length && !state.awarenessReports.length) {
+        window.alert(t().emailNoData);
+        return;
+      }
+
+      const missionLines = state.missions.map((mission, index) => {
+        const created = mission.createdAt ? new Date(mission.createdAt) : null;
+        const dateLine = created ? `Date: ${created.toLocaleDateString()} | Time: ${created.toLocaleTimeString()}` : "Date: - | Time: -";
+        return `${index + 1}. Reporter: ${mission.playerName}
+Person full name: ${mission.fullName}
+Age: ${mission.age}
+Mobile number: ${mission.phone}
+Email: ${mission.email}
+District: ${getDistrictDisplayName(mission.district)}
+Address: ${mission.address}
+News: ${mission.newsText}
+Evidence type: ${mission.evidenceType || "unknown"}
+AI: ${mission.aiSummary} (${mission.aiScore}%)
+Votes => Original: ${mission.realVotes}, Fake: ${mission.fakeVotes}
+${dateLine}
+`;
+      }).join("\n");
+
+      const awarenessLines = state.awarenessReports.map((item, index) =>
+        `${index + 1}. Path: ${t().issuePaths[item.path]}\nArea: ${item.area}\nIssue: ${item.text}\nStatus: ${t().govtRatings[item.govStatus]}\nBy: ${item.playerName}\n`
+      ).join("\n");
+
+      const body = [
+        "Trusted Reporter - Consolidated Data",
+        "",
+        "Missions:",
+        missionLines || "No mission reports.",
+        "",
+        "Awareness Issues:",
+        awarenessLines || "No awareness reports."
+      ].join("\n");
+
+      const mailtoUrl = `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(t().emailSubject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
+    }
+
+    function sendEmailNotification(subject, bodyLines) {
+      if (!AUTO_EMAIL_NOTIFICATIONS) return;
+      const body = bodyLines.join("\n");
+      const mailtoUrl = `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
+    }
+
+    function deleteMission(missionId) {
+      pendingDeleteMissionId = missionId;
+      deleteAuthName.value = "";
+      deleteAuthPassword.value = "";
+      deleteAuthPage.classList.remove("intro-hidden");
+    }
+
+    function runDeleteAfterAuth() {
+      const missionId = pendingDeleteMissionId;
+      const target = state.missions.find((item) => item.id === missionId);
+      if (!target) {
+        pendingDeleteMissionId = null;
+        deleteAuthPage.classList.add("intro-hidden");
+        return;
+      }
+      const adminName = deleteAuthName.value.trim().toLowerCase();
+      const password = deleteAuthPassword.value;
+      if (adminName !== DELETE_ADMIN_NAME || password !== DELETE_ADMIN_PASSWORD) {
+        window.alert(t().wrongPasswordLine);
+        return;
+      }
+      state.missions = state.missions.filter((item) => item.id !== missionId);
+      if (state.selectedMissionId === missionId) {
+        state.selectedMissionId = null;
+      }
+      saveAppData();
+      pendingDeleteMissionId = null;
+      deleteAuthPage.classList.add("intro-hidden");
+      updateStreak();
+      renderMissions();
+      renderQuickSummary();
+      renderMissionDetailPage();
+    }
+
+    function createMissionCard(mission) {
+      const card = document.createElement("article");
+      card.className = "mission";
+
+      const previewHtml = mission.evidenceDataUrl
+        ? mission.evidenceType.startsWith("video/")
+          ? `<video src="${mission.evidenceDataUrl}" class="preview" controls></video>`
+          : `<img src="${mission.evidenceDataUrl}" alt="Mission evidence image" class="preview" />`
+        : "";
+      const deleteButtonHtml = `<button class="delete-btn" type="button">${t().labels.delete}</button>`;
+
+      card.innerHTML = `
+        <div class="mission-head">
+          <strong>🧑 ${mission.playerName}</strong>
+          <span class="badge">📍 ${getDistrictDisplayName(mission.district)}</span>
+        </div>
+        <div>${mission.newsText}</div>
+        ${previewHtml}
+        <div class="detail">
+          <div><strong>${t().labels.person}:</strong> ${mission.fullName} (${t().labels.age}: ${mission.age})</div>
+          <div><strong>${t().labels.phone}:</strong> ${mission.phone} | <strong>${t().labels.email}:</strong> ${mission.email}</div>
+          <div><strong>${t().labels.address}:</strong> ${mission.address}</div>
+          <div><strong>${t().ai.title}:</strong> ${mission.aiSummary} (${mission.aiScore}%)</div>
+        </div>
+        <div class="votes">${t().labels.real}: <strong>${mission.realVotes}</strong> | ${t().labels.fake}: <strong>${mission.fakeVotes}</strong></div>
+        <div class="actions">
+          <button class="real-btn" type="button">${t().labels.real}</button>
+          <button class="fake-btn" type="button">${t().labels.fake}</button>
+          <button class="edit-btn" type="button">${t().labels.edit}</button>
+          <button class="view-btn" type="button">${t().labels.view}</button>
+          ${deleteButtonHtml}
+          <button class="pdf-btn" type="button">${t().labels.pdf}</button>
+        </div>
+      `;
+
+      card.querySelector(".real-btn").addEventListener("click", () => voteMission(mission.id, "real"));
+      card.querySelector(".fake-btn").addEventListener("click", () => voteMission(mission.id, "fake"));
+      card.querySelector(".edit-btn").addEventListener("click", () => editMission(mission.id));
+      card.querySelector(".view-btn").addEventListener("click", () => openMissionDetail(mission.id));
+      const deleteBtn = card.querySelector(".delete-btn");
+      if (deleteBtn) {
+        deleteBtn.addEventListener("click", () => deleteMission(mission.id));
+      }
+      card.querySelector(".pdf-btn").addEventListener("click", () => generateMissionPdf(mission));
+
+      return card;
+    }
+
+    function generateMissionPdf(mission) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.alert("PDF library did not load. Check internet and try again.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF();
+      let y = 16;
+
+      pdf.setFontSize(16);
+      pdf.text("Trusted Reporter Mission Report", 14, y);
+      y += 10;
+
+      pdf.setFontSize(11);
+      pdf.text(`Reporter: ${mission.playerName}`, 14, y);
+      y += 8;
+      pdf.text(`District: ${mission.district}`, 14, y);
+      y += 8;
+      pdf.text(`Person: ${mission.fullName} (Age ${mission.age})`, 14, y);
+      y += 8;
+      pdf.text(`Phone: ${mission.phone}`, 14, y);
+      y += 8;
+      pdf.text(`Email: ${mission.email}`, 14, y);
+      y += 8;
+      pdf.text(`Address: ${mission.address}`, 14, y);
+      y += 10;
+      pdf.text(`AI Check: ${mission.aiSummary} (${mission.aiScore}%)`, 14, y);
+      y += 8;
+      const wrappedSignals = pdf.splitTextToSize(`Signals: ${mission.aiReasons}`, 175);
+      pdf.text(wrappedSignals, 14, y);
+      y += wrappedSignals.length * 7;
+      const wrappedNews = pdf.splitTextToSize(`News: ${mission.newsText}`, 175);
+      pdf.text(wrappedNews, 14, y);
+      y += wrappedNews.length * 7 + 5;
+      pdf.text(`Votes -> Real: ${mission.realVotes}, Fake: ${mission.fakeVotes}`, 14, y);
+
+      if (mission.evidenceDataUrl && mission.evidenceType && mission.evidenceType.startsWith("image/")) {
+        try {
+          const imageType = mission.evidenceDataUrl.includes("image/png") ? "PNG" : "JPEG";
+          pdf.addImage(mission.evidenceDataUrl, imageType, 14, 150, 70, 50);
+        } catch (error) {
+          // If image format fails, keep generating text PDF.
+        }
+      }
+
+      const safeName = mission.fullName.replace(/[^a-z0-9]/gi, "_").toLowerCase() || "person";
+      pdf.save(`mission_${safeName}.pdf`);
+    }
+
+    function renderMissions() {
+      missionsEl.innerHTML = "";
+      const visibleMissions = state.missions.filter((mission) => mission.realVotes > mission.fakeVotes);
+      missionCount.textContent = `${visibleMissions.length} ${t().shown}`;
+
+      if (!visibleMissions.length) {
+        missionsEl.innerHTML = `<div class="empty">${t().noMission}</div>`;
+        return;
+      }
+
+      visibleMissions.forEach((mission) => {
+        missionsEl.appendChild(createMissionCard(mission));
+      });
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const playerName = playerNameInput.value.trim();
+      const fullName = fullNameInput.value.trim();
+      const age = ageInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const email = emailInput.value.trim();
+      const district = districtInput.value;
+      const address = addressInput.value.trim();
+      const newsText = newsInput.value.trim();
+      const imageFile = imageInput.files[0];
+
+      if (!playerName || !fullName || !age || !phone || !email || !district || !address || !newsText || !imageFile) {
+        return;
+      }
+
+      if (!state.currentPlayer) {
+        state.currentPlayer = playerName;
+      }
+
+      playerNameInput.value = state.currentPlayer;
+
+      if (!state.playerScores[playerName]) {
+        state.playerScores[playerName] = 0;
+      }
+
+      const addMission = (evidenceDataUrl, evidenceType) => {
+        const aiCheck = assessEvidence(imageFile);
+        state.missions.unshift({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          playerName,
+          fullName,
+          age,
+          phone,
+          email,
+          district,
+          address,
+          newsText,
+          evidenceDataUrl: evidenceDataUrl || "",
+          evidenceType: evidenceType || "",
+          aiScore: aiCheck.score,
+          aiSummary: aiCheck.summary,
+          aiReasons: aiCheck.reasons,
+          createdAt: Date.now(),
+          realVotes: 1,
+          fakeVotes: 0
+        });
+        saveAppData();
+
+        form.reset();
+        playerNameInput.value = state.currentPlayer;
+        renderEvidencePreview(null);
+        currentStep = 0;
+        renderSteps();
+        updateScore();
+        updateLeaderboard();
+        updateStreak();
+        renderMissions();
+        renderQuickSummary();
+        sendEmailNotification("Trusted Reporter - New Mission", [
+          `Reporter: ${playerName}`,
+          `Person name: ${fullName}`,
+          `Age: ${age}`,
+          `Phone: ${phone}`,
+          `Email: ${email}`,
+          `District: ${getDistrictDisplayName(district)}`,
+          `Address: ${address}`,
+          `News: ${newsText}`,
+          `AI Check: ${aiCheck.summary} (${aiCheck.score}%)`,
+          `AI Signals: ${aiCheck.reasons}`,
+          `Evidence type: ${imageFile.type || "unknown"}`,
+          `Owner email: ${OWNER_EMAIL}`
+        ]);
+      };
+
+      const reader = new FileReader();
+      reader.onload = () => addMission(reader.result, imageFile.type || "");
+      reader.readAsDataURL(imageFile);
+    });
+    imageInput.addEventListener("change", () => {
+      renderEvidencePreview(imageInput.files[0] || null);
+    });
+
+    loadAppData();
+    if (state.currentPlayer) {
+      playerNameInput.value = state.currentPlayer;
+    }
+    renderMissions();
+    renderQuickSummary();
+    updateStreak();
+    renderSteps();
+    renderGameScreens();
+    renderDistrictDetail();
+    prevStepBtn.addEventListener("click", goPrevStep);
+    nextStepBtn.addEventListener("click", goNextStep);
+    gamePrevBtn.addEventListener("click", () => {
+      currentGameScreen = Math.max(0, currentGameScreen - 1);
+      renderGameScreens();
+    });
+    gameNextBtn.addEventListener("click", () => {
+      currentGameScreen = Math.min(gameScreens.length - 1, currentGameScreen + 1);
+      renderGameScreens();
+    });
+    nextUnlockedBtn.addEventListener("click", () => {
+      nextQuizQuestion();
+    });
+    detailOriginalBtn.addEventListener("click", () => {
+      const mission = getSelectedMission();
+      if (!mission) return;
+      voteMission(mission.id, "real");
+      renderMissionDetailPage();
+    });
+    detailFakeBtn.addEventListener("click", () => {
+      const mission = getSelectedMission();
+      if (!mission) return;
+      voteMission(mission.id, "fake");
+      renderMissionDetailPage();
+    });
+    detailPdfBtn.addEventListener("click", () => {
+      const mission = getSelectedMission();
+      if (!mission) return;
+      generateMissionPdf(mission);
+    });
+    detailDeleteBtn.addEventListener("click", () => {
+      const mission = getSelectedMission();
+      if (!mission) return;
+      deleteMission(mission.id);
+    });
+    sendAllEmailBtn.addEventListener("click", sendAllReportsEmail);
+    deleteAuthCancelBtn.addEventListener("click", () => {
+      pendingDeleteMissionId = null;
+      deleteAuthPage.classList.add("intro-hidden");
+    });
+    deleteAuthConfirmBtn.addEventListener("click", runDeleteAfterAuth);
+    awarenessForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const path = issuePathInput.value;
+      const area = issueAreaInput.value.trim();
+      const govStatus = issueGovStatusInput.value;
+      const text = issueTextInput.value.trim();
+
+      if (!path || !area || !govStatus || !text) {
+        return;
+      }
+
+      state.awarenessReports.unshift({
+        path,
+        area,
+        govStatus,
+        text,
+        playerName: state.currentPlayer || "Reporter",
+        createdAt: Date.now()
+      });
+      saveAppData();
+
+      awarenessForm.reset();
+      renderAwarenessBoard();
+      renderQuickSummary();
+      sendEmailNotification("Trusted Reporter - New Awareness Issue", [
+        `Reporter: ${state.currentPlayer || "Reporter"}`,
+        `Path: ${t().issuePaths[path]}`,
+        `Area: ${area}`,
+        `Issue: ${text}`,
+        `Government status: ${t().govtRatings[govStatus]}`,
+        `Owner email: ${OWNER_EMAIL}`
+      ]);
+    });
+    introNext1.addEventListener("click", () => {
+      introStep = 2;
+      renderIntroSteps();
+    });
+    introBack2.addEventListener("click", () => {
+      introStep = 1;
+      renderIntroSteps();
+    });
+    introNext2.addEventListener("click", () => {
+      if (!introDistrictSelect.value) {
+        window.alert(t().alerts.completeStep);
+        return;
+      }
+      introStep = 3;
+      renderIntroSteps();
+    });
+    playTamilWelcomeBtn.addEventListener("click", () => {
+      const sayTamilWelcome = () => {
+        if (!window.speechSynthesis) {
+          window.alert(t().alerts.speechNotSupported);
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance("வணக்கம்");
+        utter.lang = "ta-IN";
+        utter.rate = 0.95;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+      };
+      sayTamilWelcome();
+    });
+    startGameBtn.addEventListener("click", () => {
+      const loginName = loginNameInput.value.trim();
+      if (!loginName) {
+        window.alert(t().alerts.enterLogin);
+        return;
+      }
+      if (window.speechSynthesis) {
+        const utter = new SpeechSynthesisUtterance("வணக்கம்");
+        utter.lang = "ta-IN";
+        utter.rate = 1;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+      }
+      state.currentPlayer = loginName;
+      if (!state.playerScores[loginName]) {
+        state.playerScores[loginName] = 0;
+      }
+      saveAppData();
+      playerNameInput.value = loginName;
+      if (introDistrictSelect.value) {
+        districtInput.value = introDistrictSelect.value;
+      }
+      loginPage.classList.remove("active");
+      gamePage.classList.add("active");
+      updateScore();
+      updateLeaderboard();
+    });
+    languageSelect.addEventListener("change", (event) => {
+      currentLang = event.target.value;
+      applyLanguage();
+    });
+    if (window.speechSynthesis && !sessionStorage.getItem("vanakkamPlayed")) {
+      const utter = new SpeechSynthesisUtterance("வணக்கம்");
+      utter.lang = "ta-IN";
+      utter.rate = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+      sessionStorage.setItem("vanakkamPlayed", "1");
+    }
+    renderIntroSteps();
+    renderAwarenessBoard();
+    renderAllDistrictHistory();
+    renderMissionDetailPage();
+    applyLanguage();
+    updateQrCode(window.location.href);
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          // Ignore registration errors silently.
+        });
+      });
+    }
+  </script>
+</body>
+</html>
